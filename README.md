@@ -8,7 +8,7 @@ Production-oriented Flutter plugin for offline, on-device 1:1 face comparison an
 
 [![MML Face SDK demonstration showing enrollment, replay rejection, and successful live verification](https://raw.githubusercontent.com/hamza372/mml_face_sdk/main/assets/demo/mml-face-sdk-demo.gif)](https://mobilemllabs.com/face-sdk)
 
-**[Watch the complete 36-second demonstration on the MML Face SDK product page](https://mobilemllabs.com/face-sdk)** or [open the full-quality MP4 directly](https://github.com/hamza372/mml_face_sdk/releases/latest/download/mml-face-sdk-demo.mp4).
+**[Watch the complete 26-second demonstration on the MML Face SDK product page](https://mobilemllabs.com/face-sdk)** or [open the full-quality MP4 directly](https://raw.githubusercontent.com/hamza372/mml_face_sdk/main/assets/demo/mml-face-sdk-demo.mp4).
 
 The complete recording shows local enrollment, successful live verification, rejection of a presentation/replay attempt, and successful verification when the live user returns.
 
