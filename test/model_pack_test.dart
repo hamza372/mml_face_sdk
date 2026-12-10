@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart';
+import 'package:archive/archive.dart' hide Sha256;
 import 'package:cryptography/cryptography.dart';
 import 'package:mml_face_sdk/mml_face_sdk_platform_interface.dart';
 import 'package:mml_face_sdk/src/model_pack.dart';

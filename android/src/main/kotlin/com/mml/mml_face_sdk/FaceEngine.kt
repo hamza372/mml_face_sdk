@@ -77,13 +77,6 @@ internal class FaceEngine(models: Map<String, File>) : AutoCloseable {
     private fun verifySingleImageBitmap(bitmap: Bitmap, face: Face, template: List<Double>): Map<String, Any?> {
         try {
             val result = quality(bitmap, face).toMutableMap<String, Any?>()
-            if ((result["faceRatio"] as Double) < .72) {
-                result["livenessPassed"] = false
-                result["livenessReady"] = true
-                result["livenessSampleCount"] = 1
-                result["spoofLatched"] = false
-                return result
-            }
             val score = (fasScore(fas27, bitmap, face, 2.7) + fasScore(fas40, bitmap, face, 4.0)) / 2.0
             val current = embedding(align(bitmap, face))
             require(template.size == current.size) { "templateIncompatible" }
@@ -219,8 +212,8 @@ internal class FaceEngine(models: Map<String, File>) : AutoCloseable {
     private fun fasScore(model: Interpreter, image: Bitmap, face: Face, scale: Double): Double {
         val box = face.boundingBox; val w = (box.width() * scale).roundToInt().coerceAtMost(image.width); val h = (box.height() * scale).roundToInt().coerceAtMost(image.height)
         val left = (box.exactCenterX() - w / 2).roundToInt().coerceIn(0, image.width - w); val top = (box.exactCenterY() - h / 2).roundToInt().coerceIn(0, image.height - h)
-        val crop = Bitmap.createBitmap(image, left, top, w, h); val small = Bitmap.createScaledBitmap(crop, 80, 80, true); if (crop !== small) crop.recycle()
-        val pixels = IntArray(6400); small.getPixels(pixels, 0, 80, 0, 0, 80, 80); small.recycle()
+        val crop = Bitmap.createBitmap(image, left, top, w, h); val small = Bitmap.createScaledBitmap(crop, 80, 80, true); if (crop !== small && crop !== image) crop.recycle()
+        val pixels = IntArray(6400); small.getPixels(pixels, 0, 80, 0, 0, 80, 80); if (small !== image) small.recycle()
         val input = ByteBuffer.allocateDirect(6400 * 12).order(ByteOrder.nativeOrder()); pixels.forEach { input.putFloat(Color.blue(it).toFloat()); input.putFloat(Color.green(it).toFloat()); input.putFloat(Color.red(it).toFloat()) }; input.rewind()
         val output = arrayOf(FloatArray(3)); model.run(input, output); val raw = output[0]; require(raw.all { it.isFinite() }) { "internal" }
         val sum = raw.sum(); if (raw.all { it in 0f..1f } && abs(sum - 1f) < .001) return raw[1].toDouble()

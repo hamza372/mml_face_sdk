@@ -1,14 +1,16 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart';
+import 'package:archive/archive.dart' hide Sha256;
 import 'package:cryptography/cryptography.dart';
 import 'package:http/http.dart' as http;
 
 import '../mml_face_sdk_platform_interface.dart';
 import 'types.dart';
 
+/// Describes an encrypted model pack returned by the activation service.
 class ModelPackDescriptor {
+  /// Creates a validated model-pack download descriptor.
   const ModelPackDescriptor({
     required this.version,
     required this.downloadUrl,
@@ -16,11 +18,19 @@ class ModelPackDescriptor {
     required this.plaintextSha256,
   });
 
+  /// Model-pack format version understood by this SDK release.
   final String version;
+
+  /// Short-lived URL from which the encrypted pack is downloaded.
   final Uri downloadUrl;
+
+  /// Per-activation AES-256 key used to decrypt the downloaded pack.
   final Uint8List key;
+
+  /// Expected SHA-256 digest of the decrypted archive.
   final String plaintextSha256;
 
+  /// Parses a descriptor from an activation-service JSON response.
   factory ModelPackDescriptor.fromJson(Map<String, dynamic> json) {
     final key = Uint8List.fromList(
       base64Url.decode(base64Url.normalize(json['key'] as String)),

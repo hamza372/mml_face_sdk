@@ -6,15 +6,25 @@ import 'package:http/http.dart' as http;
 import 'types.dart';
 import 'model_pack.dart';
 
+/// Native identifiers that bind a licence to an app installation.
 class DeviceBinding {
+  /// Creates an immutable device binding.
   const DeviceBinding({
     required this.appId,
     required this.deviceId,
     required this.platform,
   });
+
+  /// Android package name or iOS bundle identifier.
   final String appId;
+
+  /// Installation-specific identifier protected by the host platform.
   final String deviceId;
+
+  /// Native platform name reported by the plugin.
   final String platform;
+
+  /// Serializes this binding for an activation request.
   Map<String, String> toJson() => {
     'appId': appId,
     'deviceId': deviceId,
@@ -22,7 +32,9 @@ class DeviceBinding {
   };
 }
 
+/// Verified claims contained in an offline licence token.
 class LicenseClaims {
+  /// Creates a set of verified licence claims.
   const LicenseClaims({
     required this.licenseId,
     required this.appId,
@@ -31,30 +43,53 @@ class LicenseClaims {
     required this.isPerpetual,
     required this.expiresAt,
   });
+
+  /// Unique licence identifier.
   final String licenseId;
+
+  /// App identifier authorized by the licence.
   final String appId;
+
+  /// Installation identifier authorized by the licence.
   final String deviceId;
+
+  /// UTC issuance time.
   final DateTime issuedAt;
+
+  /// Whether the licence has no expiry time.
   final bool isPerpetual;
+
+  /// UTC expiry time for trials, otherwise `null`.
   final DateTime? expiresAt;
 }
 
+/// Time source used when validating licence validity periods.
 abstract interface class LicenseClock {
+  /// Returns the current time.
   DateTime now();
 }
 
+/// UTC system-clock implementation used by default.
 class SystemLicenseClock implements LicenseClock {
+  /// Creates a system clock.
   const SystemLicenseClock();
   @override
   DateTime now() => DateTime.now().toUtc();
 }
 
+/// Verifies signed, app-bound licence tokens without a network request.
 class OfflineLicenseValidator {
+  /// Creates a validator using the supplied Ed25519 [publicKey].
   OfflineLicenseValidator({required this.publicKey, LicenseClock? clock})
     : clock = clock ?? const SystemLicenseClock();
+
+  /// Ed25519 key used to verify licence signatures.
   final SimplePublicKey publicKey;
+
+  /// Time source used for trial validity checks.
   final LicenseClock clock;
 
+  /// Validates [token] against the current app and installation [binding].
   Future<LicenseClaims> validate(
     String token, {
     required DeviceBinding binding,
@@ -115,9 +150,13 @@ class OfflineLicenseValidator {
       base64Url.decode(base64Url.normalize(value));
 }
 
+/// Client for exchanging an activation code for a licence and model pack.
 class LicenseActivator {
+  /// Creates an activation client, optionally using a custom HTTP [client].
   LicenseActivator({http.Client? client}) : _client = client ?? http.Client();
   final http.Client _client;
+
+  /// Activates [binding] through [endpoint] using [activationCode].
   Future<ActivationResponse> activate({
     required Uri endpoint,
     required String activationCode,
@@ -157,8 +196,14 @@ class LicenseActivator {
   }
 }
 
+/// Successful activation payload returned by the licensing service.
 class ActivationResponse {
+  /// Creates an immutable activation response.
   const ActivationResponse({required this.license, required this.modelPack});
+
+  /// Signed offline licence token.
   final String license;
+
+  /// Encrypted private model-pack descriptor.
   final ModelPackDescriptor modelPack;
 }

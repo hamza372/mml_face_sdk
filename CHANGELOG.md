@@ -3,6 +3,8 @@
 * Added an experimental lower-assurance single-image passive-liveness and face-comparison API.
 * Added a separate single-image test to the Android demo with independent liveness and recognition scores.
 * Retained the recommended four-frame verification mode for security-sensitive workflows.
+* Restored analysis compatibility with the latest supported `archive` package.
+* Expanded public API documentation for generated package reference docs.
 
 ## 0.1.1-dev.9
 

@@ -17,22 +17,33 @@ export 'src/model_pack.dart' show ModelPackDescriptor;
 export 'src/preprocessing.dart';
 export 'src/types.dart';
 
+/// Main entry point for activation, enrollment, recognition, and liveness.
 class MmlFaceSdk {
+  /// Creates an SDK client that verifies licences with [publicLicenseKey].
+  ///
+  /// [matchThreshold] is a compatibility default and should be calibrated on
+  /// representative users, devices, and capture conditions before production.
   MmlFaceSdk({
     required this.publicLicenseKey,
     this.matchThreshold = 0.75,
     LicenseClock? clock,
   }) : _clock = clock ?? const SystemLicenseClock();
 
+  /// Ed25519 public key used to verify signed offline licence tokens.
   final SimplePublicKey publicLicenseKey;
+
+  /// Minimum cosine similarity used when computing [VerificationResult.matched].
   final double matchThreshold;
   final LicenseClock _clock;
   LicenseClaims? _license;
 
+  /// Private model-pack format required by this SDK release.
   static const currentModelPackVersion = '1';
 
+  /// Whether a valid licence has been initialized in this SDK instance.
   bool get isLicensed => _license != null;
 
+  /// Returns the native app and installation identifiers used for licensing.
   Future<DeviceBinding> deviceBinding() async {
     final raw = await MmlFaceSdkPlatform.instance.getDeviceBinding();
     return DeviceBinding(
@@ -42,6 +53,7 @@ class MmlFaceSdk {
     );
   }
 
+  /// Verifies an existing offline [license] and confirms models are installed.
   Future<LicenseClaims> initialize({required String license}) async {
     final binding = await deviceBinding();
     final claims = await OfflineLicenseValidator(
@@ -60,6 +72,10 @@ class MmlFaceSdk {
     return _license!;
   }
 
+  /// Activates this installation and installs its encrypted private model pack.
+  ///
+  /// The returned licence token should be stored in platform secure storage and
+  /// supplied to [initialize] on subsequent launches.
   Future<String> activate({
     required Uri endpoint,
     required String activationCode,
@@ -79,6 +95,7 @@ class MmlFaceSdk {
     return activation.license;
   }
 
+  /// Creates a local face template from one JPEG or PNG image.
   Future<FaceTemplate> createTemplate(Uint8List encodedImage) async {
     _requireLicense();
     final raw = await _native(
@@ -87,6 +104,7 @@ class MmlFaceSdk {
     return FaceTemplate.fromNative(raw);
   }
 
+  /// Creates a local face template from an Android NV21 camera frame.
   Future<FaceTemplate> createTemplateFromFrame({
     required Uint8List nv21,
     required int width,
@@ -105,11 +123,13 @@ class MmlFaceSdk {
     return FaceTemplate.fromNative(raw);
   }
 
+  /// Compares one encoded image with [template] without a liveness decision.
   Future<VerificationResult> recognize({
     required Uint8List encodedImage,
     required FaceTemplate template,
   }) => _compare(encodedImage, template, liveness: false);
 
+  /// Adds an encoded frame to the recommended multi-frame liveness flow.
   Future<VerificationResult> verify({
     required Uint8List encodedImage,
     required FaceTemplate template,
@@ -134,6 +154,7 @@ class MmlFaceSdk {
     return _result(raw, liveness: true);
   }
 
+  /// Compares an Android NV21 frame with [template] without liveness.
   Future<VerificationResult> recognizeFrame({
     required Uint8List nv21,
     required int width,
@@ -149,6 +170,7 @@ class MmlFaceSdk {
     liveness: false,
   );
 
+  /// Adds an Android NV21 frame to the recommended liveness flow.
   Future<VerificationResult> verifyFrame({
     required Uint8List nv21,
     required int width,
@@ -263,7 +285,10 @@ class MmlFaceSdk {
     }
   }
 
+  /// Clears accumulated liveness state before a new subject or camera session.
   Future<void> resetLiveness() => MmlFaceSdkPlatform.instance.resetLiveness();
+
+  /// Releases native inference resources owned by this SDK instance.
   Future<void> dispose() => MmlFaceSdkPlatform.instance.dispose();
 
   void _requireLicense() {

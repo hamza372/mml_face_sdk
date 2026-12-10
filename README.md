@@ -47,6 +47,14 @@ For liveness, submit four consecutive same-session frames. Call `resetLiveness()
 
 See [integration guide](doc/INTEGRATION.md), [API reference](doc/API.md), [threat model](doc/THREAT_MODEL.md), [attack statement](doc/SUPPORTED_ATTACKS.md), [privacy notes](doc/PRIVACY.md), [model inventory](doc/MODELS.md), and [release checklist](doc/RELEASE_CHECKLIST.md).
 
+## Evaluation and commercial licensing
+
+The public package may be downloaded, inspected, and used for internal
+evaluation under the included [evaluation licence](LICENSE). Production or
+commercial use requires a separate written commercial licence from Mobile ML
+Labs. Biometric model weights are delivered privately after licensed activation
+and are governed separately from the public Flutter package.
+
 ## Development
 
 ```sh
